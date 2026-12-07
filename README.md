@@ -13,6 +13,7 @@ Aqui ficam apenas exercícios concluídos e revisados. Os desafios principais t�
 - **Generics:** classes e métodos genéricos e wildcards
 - **Classes internas:** classes internas, aninhadas estáticas, anônimas e locais
 - **Programação funcional:** parametrização de comportamento, lambdas, interfaces funcionais (`Predicate`, `Function`, `Consumer`), method reference e `Optional`
+- **Streams:** `filter`, `map`, `flatMap`, `findFirst`, `min`, `reduce`, `Collectors` (`groupingBy`, `counting`) e streams paralelas
 
 ## ✅ Desafios principais
 
@@ -22,7 +23,7 @@ Aqui ficam apenas exercícios concluídos e revisados. Os desafios principais t�
 | [03 — Validação de Saque](src/validarsaque) | Valida saques e registra cada tentativa em arquivo de log | Exceções checadas personalizadas, `try-with-resources`, separação de responsabilidades |
 | [04 — Inscrições em Cursos](src/colecoes) | Remove inscrições duplicadas, ordena alunos e conta por faixa etária | `List`, `LinkedHashSet`, `equals`/`hashCode`, `Comparator`, `Map` |
 | [Trilha de Coleções e Generics](src/generics) | Seis exercícios de fixação | `Comparable`, `TreeSet`/`TreeMap`, `Iterator`, `getOrDefault`, filas, Generics com wildcards |
-| 05 — Biblioteca Digital | Em andamento | Repositório genérico com filtros usando `Predicate` e `Optional` |
+| [05 — Biblioteca Digital](src/bibliotecadigital) | Cadastra, consulta, empresta e remove livros de um acervo | `Repositorio<T>` genérico, `Predicate`, `Function`, `Optional`, method reference e refatoração com Streams |
 
 ## 🧩 Exercícios de fixação
 
@@ -38,10 +39,15 @@ Aqui ficam apenas exercícios concluídos e revisados. Os desafios principais t�
 | Classes internas (carrinho de compras) | `classesinternas` |
 | Parametrização de comportamento (concessionária) | `parametrizacao` |
 | Lambdas com `Predicate`, `Function` e `Consumer` | `lambdas` |
+| Encapsulamento (conta poupança) | `conta` |
+| `Map` com listas (agrupar produtos por categoria) | `map` |
+| `Iterator` e `removeIf` (lista de tarefas) | `iterator` |
+| `getOrDefault` (contagem por prioridade) | `getordefault` |
+| `Queue`, `PriorityQueue` e `Deque` (pronto-socorro) | `queue` |
 
 ## 📌 Próximos passos
 
-- [ ] Streams
+- [x] Streams
 - [ ] Threads e concorrência
 - [ ] SQL com JDBC
 - [ ] Testes automatizados com JUnit
