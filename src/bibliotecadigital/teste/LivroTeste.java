@@ -5,6 +5,7 @@ import bibliotecadigital.domain.Livro;
 import bibliotecadigital.domain.Repositorio;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 public class LivroTeste {
     public static void main(String[] args) {
@@ -29,9 +30,9 @@ public class LivroTeste {
 
         System.out.println("====== ETAPA 2 ======");
 
-
         List<Livro> livrosDisponiveis = repositorioLivros.filtrar(Livro::isDisponivel);
         livrosDisponiveis.forEach(System.out::println);
+
         System.out.println("====== ETAPA 2.1 ======");
 
         List<Livro> tecnologiaAPartirDe2015 = repositorioLivros.filtrar(l -> l.getAno() >= 2015 && l.getGenero() == Genero.TECNOLOGIA);
@@ -63,21 +64,18 @@ public class LivroTeste {
         System.out.println(titulo999);
 
         List<Livro> disponiveisAgora = repositorioLivros.filtrar(Livro::isDisponivel);
-        Optional<Livro> buscarLivroMaisAntigo = livroMaisAntigo(disponiveisAgora);
-        String tituloMaisAntigo = buscarLivroMaisAntigo.map(Livro::getTitulo).orElse("Não encontrado");
-        System.out.println(tituloMaisAntigo);
+        String buscaLivroMaisANtigo = disponiveisAgora.stream().min(Comparator.comparingInt(Livro::getAno)).map(Livro::getTitulo).orElse("Nao encontrado");
+        System.out.println(buscaLivroMaisANtigo);
 
         System.out.println("====== ETAPA 6 ======");
 
-        TreeMap<String, Integer> contagemGeneros = new TreeMap<>();
+        System.out.println("Depois da refatoração");
 
-        for (Livro livro : repositorioLivros.listarTodos()) {
-            String descricao = livro.getGenero().getDescricao();
-            contagemGeneros.put(descricao, contagemGeneros.getOrDefault(descricao, 0) + 1);
-        }
+        TreeMap<String, Long> contagemGeneros = repositorioLivros.listarTodos().stream()
+                .collect(Collectors.groupingBy(l -> l.getGenero().getDescricao(), TreeMap::new, Collectors.counting()));
 
-        for (Map.Entry<String, Integer> entrada : contagemGeneros.entrySet()) {
-            int quantidade = entrada.getValue();
+        for (Map.Entry<String, Long> entrada : contagemGeneros.entrySet()) {
+            long quantidade = entrada.getValue();
             String palavra = (quantidade == 1) ? "livro" : "livros";
             System.out.println(entrada.getKey() + ": " + quantidade + " " + palavra);
         }
@@ -92,19 +90,6 @@ public class LivroTeste {
         repositorioLivros.listarTodos().forEach(System.out::println);
 
 
-    }
-
-    private static Optional<Livro> livroMaisAntigo(List<Livro> lista) {
-        if (lista.isEmpty()) {
-            return Optional.empty();
-        }
-        Livro menor = lista.get(0);
-        for (Livro livro : lista) {
-            if (livro.getAno() < menor.getAno()) {
-                menor = livro;
-            }
-        }
-        return Optional.of(menor);
     }
 
 

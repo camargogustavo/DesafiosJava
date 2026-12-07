@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 public class Repositorio<T> {
     private List<T> itens = new ArrayList<>();
@@ -16,11 +17,7 @@ public class Repositorio<T> {
     }
 
     public <R> List<R> transformar(Function<T, R> function) {
-        List<R> result = new ArrayList<>();
-        for (T t : itens) {
-            result.add(function.apply(t));
-        }
-        return result;
+        return itens.stream().map(function).collect(Collectors.toList());
     }
 
 
@@ -29,28 +26,17 @@ public class Repositorio<T> {
     }
 
     public List<T> filtrar(Predicate<T> predicate) {
-        List<T> result = new ArrayList<>();
-        for (T t : itens) {
-            if (predicate.test(t)) {
-                result.add(t);
-            }
-        }
-        return result;
+        return itens.stream().filter(predicate).collect(Collectors.toList());
     }
 
 
 
     public Optional<T> buscarPrimeiro(Predicate<T> regra) {
-        for (T t : itens) {
-            if (regra.test(t)) {
-                return Optional.of(t);
-            }
-        }
-        return Optional.empty();
+        return itens.stream().filter(regra).findFirst();
     }
 
     public void removerSe(Predicate<T> regra) {
-        itens.removeIf(regra::test);
+        itens.removeIf(regra);
     }
 
 }

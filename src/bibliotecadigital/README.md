@@ -112,4 +112,4 @@ A chave é a **descrição** (String). Com o enum como chave, o `TreeMap` ordena
 
 ## Como executar
 
-Abra o projeto no IntelliJ IDEA e execute a classe `bibliotecadigital.teste.LivroTeste`.
+Abra o projeto no IntelliJ IDEA e execute a classe `bibliotecadigital.teste.LivroTeste`.     
