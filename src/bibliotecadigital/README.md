@@ -2,6 +2,8 @@
 
 Desafio de consolidação do curso Maratona Java (DevDojo), feito antes do bloco de **Streams**. Junta num único sistema os conteúdos de Coleções, Generics, Classes Internas, Lambdas, Method Reference e Optional.
 
+Depois de estudar Streams, voltei a este desafio e **refatorei o código com Streams**, mantendo os mesmos métodos do `Repositorio<T>`. O resultado de cada etapa continua o mesmo (veja a seção [Refatoração com Streams](#refatoração-com-streams)).
+
 ## O problema
 
 Uma biblioteca precisa cadastrar livros sem duplicados, consultar o acervo, emprestar livros, fazer buscas que podem não encontrar nada, contar livros por gênero e remover os mais antigos.
@@ -22,7 +24,8 @@ Uma biblioteca precisa cadastrar livros sem duplicados, consultar o acervo, empr
 | `Consumer` / `forEach` | empréstimo e impressão |
 | Method reference | `Livro::isDisponivel`, `Livro::getTitulo`, `repositorioLivros::adicionar`, `System.out::println` |
 | `Optional` | buscas que podem não ter resultado, sem `get()` puro |
-| `TreeMap` + `getOrDefault` | contagem por gênero em ordem alfabética |
+| Streams (`filter`, `map`, `findFirst`, `min`) | métodos do `Repositorio<T>` e busca do livro mais antigo |
+| `Collectors.groupingBy` + `counting` | contagem por gênero, guardada num `TreeMap` em ordem alfabética |
 | `removeIf` | remoção segura durante a repetição |
 
 ## Estrutura do projeto
@@ -79,13 +82,16 @@ Os livros de Machado de Assis são filtrados e emprestados com `setDisponivel(fa
 | ISBN `999` | não encontrado |
 | Mais antigo disponível | O Cortiço |
 
-As buscas usam `map` para trocar o livro pelo título e `orElse` para abrir a caixa com segurança. Para o mais antigo disponível, os disponíveis são filtrados **de novo**: a lista da Etapa 2 foi criada antes do empréstimo e ainda continha livros emprestados.
+As buscas usam `map` para trocar o livro pelo título e `orElse` para abrir a caixa com segurança. Para o mais antigo disponível, uso `stream().min(Comparator.comparingInt(Livro::getAno))`, que já devolve um `Optional`. Os disponíveis são filtrados **de novo**: a lista da Etapa 2 foi criada antes do empréstimo e ainda continha livros emprestados.
 
 ### Etapa 6 — Contagem por gênero (Map)
 
 ```java
-contagemGeneros.put(descricao, contagemGeneros.getOrDefault(descricao, 0) + 1);
+TreeMap<String, Long> contagemGeneros = repositorioLivros.listarTodos().stream()
+        .collect(Collectors.groupingBy(l -> l.getGenero().getDescricao(), TreeMap::new, Collectors.counting()));
 ```
+
+O `groupingBy` recebe três coisas: **como agrupar** (a descrição do gênero), **onde guardar** (`TreeMap::new`, para ficar em ordem alfabética) e **o que fazer com cada grupo** (`counting()`, que conta os livros). Como o `counting()` devolve `Long`, o mapa é `TreeMap<String, Long>`.
 
 | Gênero | Quantidade |
 |---|---|
@@ -98,13 +104,64 @@ A chave é a **descrição** (String). Com o enum como chave, o `TreeMap` ordena
 ### Etapa 7 — Limpeza (removeIf)
 `removerSe(l -> l.getAno() < 1950)` remove Dom Casmurro, 1984, O Cortiço e Memórias Póstumas, inclusive os emprestados. Ficam Clean Code, Sapiens, Effective Java e Refactoring.
 
+## Refatoração com Streams
+
+Na primeira versão, cada método do `Repositorio<T>` tinha um `for` que montava a lista de resultado item por item. Na refatoração, troquei esses laços por Streams, sem mudar o que cada método recebe e devolve.
+
+**Antes:**
+
+```java
+public List<T> filtrar(Predicate<T> predicate) {
+    List<T> result = new ArrayList<>();
+    for (T t : itens) {
+        if (predicate.test(t)) {
+            result.add(t);
+        }
+    }
+    return result;
+}
+
+public Optional<T> buscarPrimeiro(Predicate<T> regra) {
+    for (T t : itens) {
+        if (regra.test(t)) {
+            return Optional.of(t);
+        }
+    }
+    return Optional.empty();
+}
+```
+
+**Depois:**
+
+```java
+public List<T> filtrar(Predicate<T> predicate) {
+    return itens.stream().filter(predicate).collect(Collectors.toList());
+}
+
+public Optional<T> buscarPrimeiro(Predicate<T> regra) {
+    return itens.stream().filter(regra).findFirst();
+}
+```
+
+| Método / etapa | Antes | Depois |
+|---|---|---|
+| `filtrar` | `for` + `if` + `add` | `filter` + `collect` |
+| `transformar` | `for` + `apply` + `add` | `map` + `collect` |
+| `buscarPrimeiro` | `for` com `return` antecipado | `filter` + `findFirst` |
+| Livro mais antigo (Etapa 5) | método auxiliar com `for` | `min` com `Comparator.comparingInt` |
+| Contagem por gênero (Etapa 6) | `for` + `getOrDefault` | `groupingBy` + `counting` |
+| `removerSe` | `removeIf` | `removeIf` (não mudou) |
+
+O `removerSe` ficou igual de propósito: a stream não altera a lista de onde veio, e a ideia desse método é remover itens do próprio repositório.
+
 ## O que aprendi
 
 - **Lista nova não é objeto novo.** Alterar um livro por uma lista filtrada altera o mesmo livro em todas as coleções.
 - **Uma lista filtrada não se refiltra sozinha.** Se o estado dos objetos muda, é preciso filtrar de novo.
 - **Remover de uma coleção não remove das outras.** Depois da Etapa 7, o Set `livrosUnicos` continua com 8 livros.
 - **Optional serve para resultados que podem não existir**, e não simplesmente para métodos que devolvem um valor só.
-- **`return` dentro do `for` encerra a busca** assim que o primeiro item é encontrado.
+- **`findFirst()` para no primeiro item que passa no `filter`**, como o `return` dentro do `for` fazia. A stream também percorre a lista, mas um item por vez, e encerra assim que encontra um resultado. Se nenhum item passar, devolve um `Optional` vazio.
+- **Stream não altera a lista original.** `filter` e `map` geram uma lista nova. Por isso o `removerSe` continua usando `removeIf`, que remove da própria lista.
 - **Lista só de leitura recusa alterações com exceção** (`UnsupportedOperationException`), enquanto o Set recusa duplicados em silêncio.
 - **String se compara com `equals`; enum, com `==`.** Comparar um enum com um texto dá sempre `false`, sem erro.
 - **Method reference só quando a lambda faz uma única chamada**, repassando o parâmetro. Com condições, contas ou textos fixos, fica como lambda.
@@ -112,4 +169,4 @@ A chave é a **descrição** (String). Com o enum como chave, o `TreeMap` ordena
 
 ## Como executar
 
-Abra o projeto no IntelliJ IDEA e execute a classe `bibliotecadigital.teste.LivroTeste`.     
+Abra o projeto no IntelliJ IDEA e execute a classe `bibliotecadigital.teste.LivroTeste`.
