@@ -14,6 +14,7 @@ Aqui ficam apenas exercícios concluídos e revisados. Os desafios principais t�
 - **Classes internas:** classes internas, aninhadas estáticas, anônimas e locais
 - **Programação funcional:** parametrização de comportamento, lambdas, interfaces funcionais (`Predicate`, `Function`, `Consumer`), method reference e `Optional`
 - **Streams:** `filter`, `map`, `flatMap`, `findFirst`, `min`, `reduce`, `Collectors` (`groupingBy`, `counting`) e streams paralelas
+- **Threads:** `Runnable`, `start` e `join`, `synchronized`, `AtomicInteger`, `ExecutorService`, `Callable` e `Future`
 
 ## ✅ Desafios principais
 
@@ -44,11 +45,12 @@ Aqui ficam apenas exercícios concluídos e revisados. Os desafios principais t�
 | `Iterator` e `removeIf` (lista de tarefas) | `iterator` |
 | `getOrDefault` (contagem por prioridade) | `getordefault` |
 | `Queue`, `PriorityQueue` e `Deque` (pronto-socorro) | `queue` |
+| [Threads e concorrência](src/Threads) (condição de corrida, pool de threads, `Callable`/`Future`) | `Threads` |
 
 ## 📌 Próximos passos
 
 - [x] Streams
-- [ ] threads e concorrência
+- [x] Threads e concorrência
 - [ ] SQL com JDBC
 - [ ] Testes automatizados com JUnit
 - [ ] Spring Boot
