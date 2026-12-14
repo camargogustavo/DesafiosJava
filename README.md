@@ -45,7 +45,7 @@ Aqui ficam apenas exercícios concluídos e revisados. Os desafios principais t�
 | `Iterator` e `removeIf` (lista de tarefas) | `iterator` |
 | `getOrDefault` (contagem por prioridade) | `getordefault` |
 | `Queue`, `PriorityQueue` e `Deque` (pronto-socorro) | `queue` |
-| [Threads e concorrência](src/Threads) (condição de corrida, pool de threads, `Callable`/`Future`) | `Threads` |
+| `Threads` e `concorrência` (condição de corrida, pool de threads, `Callable`/`Future`) | `Threads` |
 
 ## 📌 Próximos passos
 
