@@ -1,4 +1,4 @@
-package Threads.test;
+package threads.test;
 
 public class ThreadTest01 {
     public static void main(String[] args) throws InterruptedException {

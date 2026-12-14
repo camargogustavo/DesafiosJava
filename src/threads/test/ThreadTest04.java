@@ -1,4 +1,4 @@
-package Threads.test;
+package threads.test;
 
 import java.util.List;
 import java.util.concurrent.*;

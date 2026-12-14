@@ -1,4 +1,4 @@
-package Threads.test;
+package threads.test;
 
 public class ThreadTest05 {
     private boolean disponivel = true;

@@ -48,7 +48,7 @@ Aqui ficam apenas exercícios concluídos e revisados. Os desafios principais t�
 ## 📌 Próximos passos
 
 - [x] Streams
-- [ ] Threads e concorrência
+- [ ] threads e concorrência
 - [ ] SQL com JDBC
 - [ ] Testes automatizados com JUnit
 - [ ] Spring Boot
